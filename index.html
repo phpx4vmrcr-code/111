@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>用户反馈整理台</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div id="app">
+    <!-- 顶栏 -->
+    <header class="topbar">
+      <div class="topbar__title">
+        <span class="logo-dot" aria-hidden="true"></span>
+        用户反馈整理台
+      </div>
+      <div class="topbar__meta">
+        <span class="meta-pill" id="collector-status" title="数据源状态">数据源 · 就绪</span>
+      </div>
+    </header>
+
+    <!-- 主布局 -->
+    <div class="layout">
+      <!-- 左侧：收集 -->
+      <aside class="col col--collect">
+        <section class="block">
+          <h2 class="block__title">收集反馈</h2>
+          <p class="block__desc">手动输入，或从数据源批量拉取</p>
+
+          <div class="tabs" role="tablist">
+            <button class="tab is-active" data-tab="manual" role="tab">手动输入</button>
+            <button class="tab" data-tab="source" role="tab">数据源</button>
+          </div>
+
+          <!-- 手动输入 -->
+          <div class="tab-panel is-active" id="panel-manual">
+            <label class="field">
+              <span class="field__label">反馈内容</span>
+              <textarea id="manual-text" rows="5" placeholder="粘贴一条用户反馈，支持中英文…"></textarea>
+            </label>
+            <label class="field">
+              <span class="field__label">来源（可选）</span>
+              <input id="manual-source" type="text" placeholder="如：Steam 社区 / 客服工单 / QQ 群" />
+            </label>
+            <label class="field">
+              <span class="field__label">平台（可选）</span>
+              <select id="manual-platform">
+                <option value="">自动识别</option>
+                <option value="Windows">Windows</option>
+                <option value="Mac">Mac</option>
+                <option value="Steam Deck">Steam Deck</option>
+                <option value="主机">主机</option>
+                <option value="移动端">移动端</option>
+              </select>
+            </label>
+            <button class="btn btn--primary btn--block" id="btn-add">加入反馈池</button>
+          </div>
+
+          <!-- 数据源 -->
+          <div class="tab-panel" id="panel-source">
+            <div class="source-list">
+              <div class="source-row">
+                <div class="source-row__info">
+                  <strong>后台数据库</strong>
+                  <span>通过 API 端点定时拉取用户反馈</span>
+                </div>
+                <button class="btn btn--plain btn--sm" id="btn-db">配置</button>
+              </div>
+              <div class="source-row">
+                <div class="source-row__info">
+                  <strong>网页爬虫</strong>
+                  <span>抓取论坛 / 社区 / 应用商店评论</span>
+                </div>
+                <button class="btn btn--plain btn--sm" id="btn-crawl">配置</button>
+              </div>
+              <div class="source-row">
+                <div class="source-row__info">
+                  <strong>示例数据</strong>
+                  <span>载入 5 条演示反馈，快速体验流程</span>
+                </div>
+                <button class="btn btn--plain btn--sm" id="btn-demo">载入</button>
+              </div>
+            </div>
+            <button class="btn btn--block btn--ghost" id="btn-reset-demo">重置为完整示例数据（5 条）</button>
+            <button class="btn btn--block btn--ghost" id="btn-batch-pull">从数据源批量拉取</button>
+          </div>
+        </section>
+
+        <section class="block">
+          <h2 class="block__title">翻译引擎</h2>
+          <p class="block__desc">外语反馈自动识别并译成中文</p>
+          <div class="engine-row">
+            <div>
+              <strong>内置词典引擎</strong>
+              <span class="engine-note">离线可用 · 可替换为翻译 API</span>
+            </div>
+            <span class="status-dot" aria-hidden="true"></span>
+          </div>
+          <label class="field field--inline">
+            <input type="checkbox" id="opt-auto-translate" checked />
+            <span>自动翻译外语反馈</span>
+          </label>
+          <label class="field field--inline">
+            <input type="checkbox" id="opt-auto-cluster" checked />
+            <span>自动归纳同类问题</span>
+          </label>
+        </section>
+      </aside>
+
+      <!-- 中间：反馈池 -->
+      <main class="col col--pool">
+        <div class="pool-head">
+          <h2 class="block__title">反馈池</h2>
+          <div class="pool-head__actions">
+            <span class="count-badge" id="pool-count">0 条</span>
+            <button class="btn btn--plain btn--sm" id="btn-clear-done">清除已确认</button>
+            <button class="btn btn--plain btn--sm" id="btn-clear-all">清空</button>
+          </div>
+        </div>
+        <div class="filter-bar">
+          <button class="chip is-active" data-filter="all">全部</button>
+          <button class="chip" data-filter="pending">待处理</button>
+          <button class="chip" data-filter="confirmed">已确认</button>
+          <button class="chip" data-filter="foreign">含翻译</button>
+        </div>
+        <div class="pool-list" id="pool-list">
+          <!-- 动态渲染 -->
+        </div>
+      </main>
+
+      <!-- 右侧：整理导出 -->
+      <aside class="col col--report">
+        <section class="block">
+          <div class="report-head">
+            <h2 class="block__title">整理导出</h2>
+            <span class="count-badge" id="report-count">0 条</span>
+          </div>
+          <p class="block__desc">归纳为供项目组参考的文档</p>
+
+          <div class="seg" role="tablist">
+            <button class="seg__btn is-active" data-range="daily">每日</button>
+            <button class="seg__btn" data-range="weekly">每周</button>
+          </div>
+
+          <div class="report-preview" id="report-preview">
+            <!-- 预览渲染 -->
+          </div>
+
+          <div class="report-actions">
+            <button class="btn btn--primary btn--block" id="btn-copy">复制文档</button>
+            <button class="btn btn--ghost btn--block" id="btn-download">下载 .md</button>
+          </div>
+        </section>
+
+        <section class="block block--data">
+          <h2 class="block__title">数据源接入</h2>
+          <p class="block__desc">当前使用本地存储，可切换到真实数据源</p>
+          <div class="conn-list" id="conn-list"></div>
+          <button class="btn btn--ghost btn--block" id="btn-config">数据源配置</button>
+        </section>
+      </aside>
+    </div>
+
+    <!-- 弹层 -->
+    <div class="modal-mask" id="modal-mask" hidden>
+      <div class="modal">
+        <div class="modal__head">
+          <h3 id="modal-title">配置</h3>
+          <button class="modal__close" id="modal-close" aria-label="关闭">&times;</button>
+        </div>
+        <div class="modal__body" id="modal-body"></div>
+      </div>
+    </div>
+
+    <div class="toast" id="toast" hidden></div>
+  </div>
+
+  <script src="./app.js"></script>
+</body>
+</html>
